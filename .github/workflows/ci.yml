@@ -1,0 +1,27 @@
+name: Extension CI
+on:
+  push:
+    branches: [main, 'fix/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Verify MV3 manifest
+        run: node -e "const m=require('./dist/manifest.json'); if(m.manifest_version!==3 || JSON.stringify(m.permissions)!==JSON.stringify(['activeTab','scripting'])) process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muse-form-assistant-extension
+          path: dist/
