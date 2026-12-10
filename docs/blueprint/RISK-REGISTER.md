@@ -1,0 +1,10 @@
+# RISK REGISTER — Muse Form Assistant (MFA-001)
+
+| Risk ID | Category | Description | Likelihood | Impact | Mitigation | Residual Risk |
+|---|---|---|---|---|---|---|
+| `RSK-001` | Compatibility | Live `https://muse.ai/` registration DOM differs from standard HTML labels or changes over time. | High | Medium | Semantic multi-signal matcher + confidence threshold + safe stop on unrecognized/drifted fields (`REQ-F-007`, `REQ-F-015`). | Live site changes may require user manual entry for unrecognized fields. |
+| `RSK-002` | UX / MV3 Lifecycle | Chrome/Edge Toolbar Popup closes when user clicks onto the page, clearing React state before user finishes reviewing if they click outside early. | Medium | Low | Fill happens in one step before clicking the page; clear summary shown prior to handoff; closing popup reinforces zero-persistence privacy (`REQ-P-008`). | Intentional privacy trade-off documented in `ADR-001`. |
+| `RSK-003` | Compliance | User attempts to use extension on non-official or phishing lookalike domains. | Low | High | Strict `originGuard` allows only exact `https://muse.ai` hostname with HTTPS. | User must still verify browser address bar before manual login/submission. |
+| `RSK-004` | Verification Gate | Live Muse flow may use Meta SSO redirect, waitlist check, or custom CAPTCHA iframe. | High | Medium | `verificationDetector` flags auth/CAPTCHA/consent gates and immediately transitions to `Needs User Action` without touching protected controls. | User completes all verification/auth steps manually. |
+| `RSK-005` | Build / Environment | Native `zip` CLI binary is absent in build container. | Verified | Low | Use container's Python 3.11.2 `zipfile` module (`scripts/package-zip.py`) and verify with `unzip -t`. | None once verified. |
+| `RSK-006` | Platform Meta | Starter `metadata.json` includes `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` from AI Studio template. | Verified | Low | Documented clearly in audit; zero Gemini SDK or API calls exist in extension bundle (`@google/genai` removed from `package.json`). | Platform wrapper metadata only; extension runtime has zero AI/network calls. |
