@@ -1,38 +1,26 @@
-# BLUEPRINT STATE — Muse Form Assistant (MFA-001)
+# BLUEPRINT STATE — MFA-001
 
-**Current Lifecycle State:** `REVIEW_PENDING_EXTERNAL_AUDIT`  
-**Previous State:** `REVIEW`  
-**Next Permitted State:** `APPROVED_FOR_IMPLEMENTATION` (Requires explicit Project Owner approval after external audit)  
-**Last Updated:** 2026-12-10
+**Current state:** `BLUEPRINT_CORRECTED_AWAITING_IMPLEMENTATION`  
+**Updated:** 2026-12-10
 
----
+## Progress
 
-## Allowed State Progression
+- Discovery and initial blueprint: completed according to project records.
+- Independent review: identified origin-validation, data-lifecycle, state-model, dependency, metadata, and repository-governance issues.
+- Blueprint corrections: applied on branch `fix/security-blueprint-v1`.
+- Production implementation: not yet verified.
+- Automated tests: NOT RUN in this review operation.
+- Release: blocked pending implementation, test evidence, and owner review.
 
-```text
-IDEA
- └─> DISCOVERY (Completed 2026-12-10)
-      └─> SPEC_DRAFT (Completed 2026-12-10)
-           └─> DESIGN_DRAFT (Completed 2026-12-10)
-                └─> ARCHITECTURE_DRAFT (Completed 2026-12-10)
-                     └─> REVIEW (Completed 2026-12-10)
-                          └─> REVIEW_PENDING_EXTERNAL_AUDIT (ACTIVE — Waiting at Approval Gate)
-                               └─> APPROVED_FOR_IMPLEMENTATION (Blocked until Owner approves)
-                                    └─> IN_PROGRESS
-                                         └─> VERIFIED
-```
+## Gate checklist
 
----
+- [x] Exact-origin policy documented.
+- [x] Data lifecycle and limits of memory-clearing claims clarified.
+- [x] Clear/reset separated from form-fill success and registration completion.
+- [x] Synthetic-only test policy and NOT RUN evidence rules documented.
+- [ ] Minimal extension dependencies and build configuration implemented and verified.
+- [ ] MV3 manifest and extension source implemented.
+- [ ] QG-01 through QG-10 executed with evidence.
+- [ ] Chrome and Edge installation smoke tests completed.
 
-## Gate Checklist Before Implementation
-
-- [x] Phase 0 Workspace Discovery & Source Audit completed (`EXISTING-PROJECT-AUDIT.md`)
-- [x] License & Scope review of external references completed (`DECISION-LOG.md`)
-- [x] Functional, Privacy, Security, and UI requirements registered (`REQUIREMENTS-REGISTER.md`)
-- [x] Workflow & Screen/Action inventory cross-linked (`WORKFLOW-MAP.md`, `SCREEN-AND-ACTION-INVENTORY.md`)
-- [x] Architecture & ADR-001 finalized (`ARCHITECTURE.md`, `ADR-001-TECHNOLOGY-SELECTION.md`)
-- [x] Threat model & zero-persistence design documented (`SECURITY-AND-PRIVACY.md`)
-- [x] Test strategy & Quality Gates QG-01..QG-10 mapped (`TEST-STRATEGY.md`)
-- [x] Delivery plan & Risk register completed (`DELIVERY-PLAN.md`, `RISK-REGISTER.md`)
-- [x] Independent Readiness Review completed (`READINESS-REPORT.md`)
-- [ ] **Owner Explicit Approval** to enter `APPROVED_FOR_IMPLEMENTATION`
+No state in this document authorizes automated registration, verification bypass, or final form submission.

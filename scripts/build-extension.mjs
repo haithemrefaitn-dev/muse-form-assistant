@@ -1,0 +1,11 @@
+import { build } from 'vite';
+import { cp, readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+const root=process.cwd(), out=resolve(root,'dist');
+await build({configFile:resolve(root,'vite.config.ts'),build:{outDir:resolve(out,'popup'),emptyOutDir:true}});
+await build({configFile:false,logLevel:'info',build:{emptyOutDir:false,outDir:out,lib:{entry:resolve(root,'src/content/index.ts'),formats:['iife'],name:'MuseFormAssistantContent',fileName:()=> 'content.js'},rollupOptions:{output:{inlineDynamicImports:true}}}});
+await cp(resolve(root,'src/manifest.json'),resolve(out,'manifest.json'));
+const manifest=JSON.parse(await readFile(resolve(out,'manifest.json'),'utf8'));
+manifest.version=JSON.parse(await readFile(resolve(root,'package.json'),'utf8')).version;
+await writeFile(resolve(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+console.log('Load dist/ as an unpacked extension.');

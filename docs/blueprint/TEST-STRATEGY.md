@@ -1,52 +1,47 @@
-# TEST STRATEGY & QUALITY GATES — Muse Form Assistant (MFA-001)
+# TEST STRATEGY & QUALITY GATES — MFA-001
 
----
+**Execution status at this revision:** The cases below are planned. Unless accompanied by a dated execution artifact, they are **NOT RUN**. Blueprint review is not test evidence.
 
-## 1. Quality Gates (`QG-01` .. `QG-10`)
+## 1. Quality gates
 
-| Gate | Scope | Execution Method | Pass Criteria |
-|---|---|---|---|
-| `QG-01` | TypeScript | `npm run lint` (`tsc --noEmit` with `strict: true`) | Zero compiler errors across `src/` and `test/`. |
-| `QG-02` | Static Analysis | CSP, permission, and prohibited-API grep audit (`eval`, `innerHTML`, `localStorage`, `chrome.storage`, `fetch`, `cookies`) | Zero prohibited APIs in `src/` and `extension/`. |
-| `QG-03` | Unit Tests | `npx --yes tsx --test test/unit/*.test.ts` | All `UT-01`..`UT-06` pass deterministically. |
-| `QG-04` | UI Tests | Playwright against rendered Popup UI (`popup.html` with test bridge) | Bilingual toggle, RTL/LTR, validation, review toggles, Clear Session, Reset, states pass. |
-| `QG-05` | Browser Tests | Playwright against `test/e2e/test-form.html` (`SCR-06`) | All `TC-01`..`TC-15` synthetic DOM scenarios pass in real Chromium. |
-| `QG-06` | Permissions | Inspect built `extension/manifest.json` | MV3 valid; only `activeTab` and `scripting`; strict CSP. |
-| `QG-07` | Privacy | Storage & console inspection during E2E run | `localStorage.length === 0`, zero IndexedDB, zero PII in console logs. |
-| `QG-08` | Network | Playwright request interception during Popup + Content execution | Zero external HTTP requests emitted by extension code. |
-| `QG-09` | Failure Handling | DOM drift, hidden field, unknown field, CAPTCHA/OTP gate tests | Extension halts safely, never guesses, never clicks Submit. |
-| `QG-10` | Packaging | `npm run build` + `python3 scripts/package-zip.py` + `unzip -t` + Chromium extension check | `extension/` builds cleanly and ZIP verifies intact. |
+| Gate | Scope | Required evidence |
+|---|---|---|
+| QG-01 | TypeScript | Strict typecheck completes with exit code 0. |
+| QG-02 | Static security scan | Source and built output contain no prohibited APIs or remote executable resources. |
+| QG-03 | Unit tests | All pure-module tests pass, including origin, matcher, validator, reducer, and message schema. |
+| QG-04 | Popup UI | Real browser test verifies validation, mapping review, RTL/LTR, reset, and error states. |
+| QG-05 | Synthetic DOM | Playwright against local synthetic form only; no live registration. |
+| QG-06 | Manifest | MV3 manifest parses; only approved permissions; strict self-only CSP. |
+| QG-07 | Privacy | No persistent storage or sensitive-value logging; state and data-flow inspection documented. |
+| QG-08 | Network | No extension-originated external requests during synthetic test run. |
+| QG-09 | Failure handling | Origin mismatch, DOM drift, unknown fields, protected fields, and malformed messages fail closed. |
+| QG-10 | Packaging | ZIP integrity and manual Load Unpacked smoke test in Chrome and Edge. |
 
----
+## 2. Required origin tests
 
-## 2. Unit Test Suites (`UT-01` .. `UT-06`)
+Allow only `https://muse.ai`. Reject:
+- `http://muse.ai`
+- `https://muse.ai:8443`
+- `https://sub.muse.ai`
+- `https://evil-muse.ai`
+- `https://muse.ai.example.com`
+- `https://museaicreator.xyz`
+- `chrome://`, `file://`, malformed URLs, and opaque origins.
 
-- `UT-01`: `validator.test.ts` — valid/invalid email, length bounds, whitespace normalization, empty optional fields.
-- `UT-02`: `fieldMatcher.test.ts` — label matching, placeholder matching, `autocomplete` priority, confidence thresholds, rejection of unknown fields, blocking of password/OTP/consent/submit.
-- `UT-03`: `originGuard.test.ts` — allows `https://muse.ai/*`, blocks `http://muse.ai`, `https://evil-muse.ai`, `https://museaicreator.xyz`, `chrome://`, `file://`.
-- `UT-04`: `sessionReducer.test.ts` — all 6 status transitions (`Ready`, `Detecting`, `Filled`, `Needs User Action`, `Completed`, `Error`) and complete state wipe on `CLEAR_SESSION` / `RESET`.
-- `UT-05`: `messageValidation.test.ts` — rejects malformed message shapes and unknown actions.
-- `UT-06`: `i18n.test.ts` — parity check ensuring every key exists in both `en` and `ar` dictionaries.
+## 3. Unit test inventory
 
----
+- Validator: valid/invalid email, field-specific limits, whitespace, empty optional fields.
+- Matcher: label, ARIA, autocomplete, conflicting signals, low confidence, unknown fields.
+- Protected classifier: password, OTP, CAPTCHA, consent, terms, referral/invite, hidden, and submit controls are never fillable.
+- Origin guard: exact origin allowlist including alternate-port and subdomain rejection.
+- Reducer: legal transitions; clear/reset always return to READY; no registration-complete state.
+- Message validation: malformed, oversized, unknown, and disallowed payload fields rejected.
+- i18n: English/Arabic key parity and directionality.
 
-## 3. Local Synthetic Form E2E Test Cases (`TC-01` .. `TC-15`)
+## 4. Synthetic browser tests
 
-Executed in Chromium against `test/e2e/test-form.html` (clearly labeled synthetic form, **never** real Muse account creation):
-- `TC-01`: Visible field discovery (ignores `display:none` and `type="hidden"`).
-- `TC-02`: `<label for>` and `aria-label` matching.
-- `TC-03`: `placeholder` matching when label is absent.
-- `TC-04`: Controlled filling of confirmed fields + post-fill `.value` verification + submit button NOT clicked.
-- `TC-05`: Optional fields left blank without error.
-- `TC-06`: Required fields status reflected accurately in summary.
-- `TC-07`: Unknown/ambiguous field (`"Favorite Color"` / custom `data-field`) flagged as unrecognized and NOT filled.
-- `TC-08`: Invalid user input (malformed email) blocked by validation before filling.
-- `TC-09`: DOM mutation between `Detect` and `Fill` (input removed or renamed) triggers safe stop (`Error`).
-- `TC-10`: Dynamic field revealed after user toggle is detected on re-scan.
-- `TC-11`: Presence of CAPTCHA container / OTP input / terms checkbox triggers `Needs User Action` and leaves them untouched.
-- `TC-12`: `Clear Session` and `Reset` wipe Popup state and clear highlights.
-- `TC-13`: Re-opening Popup starts completely empty (zero persistence in `localStorage` / `sessionStorage` / IndexedDB).
-- `TC-14`: Zero external network requests during entire lifecycle.
-- `TC-15`: Clean TypeScript + Vite build (`QG-01`, `QG-10`).
+Use a clearly labeled local HTML fixture and Playwright. Cover discovery, labels/ARIA, placeholder matching, user-confirmed filling, no submit activation, optional fields, unknown fields, invalid input, DOM drift, dynamically revealed controls, protected controls, reset behavior, popup reopening, no external requests, and packaging. Do not use a live Muse registration flow as an automated test.
 
-*Reporting Rule:* Any check not executed must be marked `NOT RUN`; synthetic local tests never claim live Muse production compatibility.
+## 5. Evidence rules
+
+Every test report must include date/time, commit SHA, environment, exact command or manual procedure, exit status, observed result, and evidence path. Mark unexecuted or unavailable checks **NOT RUN**. Do not infer test success from a successful file sync, blueprint review, or build plan. Do not claim production compatibility based only on synthetic fixtures.

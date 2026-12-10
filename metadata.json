@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Muse Form Assistant",
+  "description": "Local, user-controlled form filling assistance for one supported Muse form.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }
