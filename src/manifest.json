@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"Muse Form Assistant","version":"0.1.0","description":"Local, user-controlled form filling assistance for one supported Muse form.","action":{"default_popup":"popup/index.html","default_title":"Muse Form Assistant"},"permissions":["activeTab","scripting"],"content_security_policy":{"extension_pages":"script-src 'self'; object-src 'self'"}}
