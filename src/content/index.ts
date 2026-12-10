@@ -9,7 +9,7 @@ if (!(globalThis as Record<string,unknown>)[marker]) {
   const labels=e.labels?Array.from(e.labels).map(x=>x.innerText).join(' '):'';const by=e.getAttribute('aria-labelledby');const hint=[labels,e.getAttribute('aria-label'),by?document.getElementById(by)?.textContent:'',e.getAttribute('autocomplete'),e.getAttribute('placeholder'),e.name,e.id,e instanceof HTMLInputElement?e.type:''].filter(Boolean).join(' ');const id=e.id||e.name||`mfa-${i}`;
   if(!visible(e)||e instanceof HTMLInputElement&&['hidden','password','checkbox','submit','button'].includes(e.type)||blocked.test(hint))return{id,label:hint||'Protected control',key:null,confidence:'protected',required:e.required,reason:'Protected or hidden control'};
   const match=patterns.find(([,p])=>p.test(hint));if(!match||!match[0])return{id,label:hint||e.tagName.toLowerCase(),key:null,confidence:'unrecognized',required:e.required,reason:'No reliable semantic match'};
-  return{id,label:hint,key: e.getAttribute('autocomplete')||labels?'high':'medium',confidence:e.getAttribute('autocomplete')||labels?'high':'medium',required:e.required,reason:'Semantic match'};
+  return{id,label:hint,key:match[0],confidence:e.getAttribute('autocomplete')||labels?'high':'medium',required:e.required,reason:'Semantic match'};
  }
  const controls=()=>Array.from(document.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('input,select,textarea'));
  const scan=()=>controls().map(describe);
