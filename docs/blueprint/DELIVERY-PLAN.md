@@ -1,40 +1,27 @@
-# DELIVERY PLAN — Muse Form Assistant (MFA-001)
+# DELIVERY PLAN — MFA-001
 
-**Mode:** Single-approval execution after Phase B Blueprint Approval Gate.
+## Phase C — Implementation
 
----
-
-## Phase C — Implementation (Post-Approval)
-
-1. **Workspace Cleanup & Config:**
-   - Remove `@google/genai`, `express`, `@types/express`, `dotenv`, `motion` from `package.json`.
-   - Install `@types/chrome` as devDependency.
-   - Update `tsconfig.json` (`strict: true`), `metadata.json` (project name/description), and `vite.config.ts` / `scripts/build-extension.mjs` to output clean MV3 `extension/`.
-2. **Core Pure Modules (`src/shared/`):**
-   - `types.ts`, `originGuard.ts`, `validator.ts`, `fieldMatcher.ts`, `sessionReducer.ts`, `i18n.ts`.
-3. **Content Script (`src/content/`):**
-   - `domScanner.ts`, `verificationDetector.ts`, `domFiller.ts`, `index.ts`.
-4. **Popup UI (`src/popup/`):**
-   - `chromeBridge.ts`, `App.tsx`, `HeaderStatus.tsx`, `UserDataForm.tsx`, `FieldMappingReview.tsx`, `FillSummary.tsx`, `SafeStopBanner.tsx`.
-5. **Local Assets & Manifest:**
-   - `src/manifest.json` (`activeTab`, `scripting`, strict CSP) + locally generated PNG icons (`16x16`, `48x48`, `128x128`).
+1. Replace AI Studio starter configuration with a minimal local extension build.
+2. Remove unused AI, server, environment, and animation dependencies; retain only packages required by the extension and tests.
+3. Add the MV3 manifest, popup, exact-origin guard, typed message contract, safe DOM scanner/filler, transient state reducer, and EN/AR UI.
+4. Keep the user in control of password, OTP, CAPTCHA, consent, and final submission.
+5. Build local assets only; no runtime network access, backend, telemetry, or persistent user-data storage.
 
 ## Phase D — Verification
 
-1. Run unit tests (`npx --yes tsx --test test/unit/*.test.ts`).
-2. Run strict type check (`npm run lint`) and static privacy/security scan.
-3. Build `extension/` (`npm run build`).
-4. Run Playwright Chromium tests against `test/e2e/test-form.html` and Popup UI (`TC-01`..`TC-15`).
-5. Produce factual `TEST-REPORT.md`, `SECURITY-TEST-REPORT.md`, and `PRIVACY-TEST-REPORT.md`.
+Run strict typecheck, unit tests, static privacy/security scan, synthetic Playwright tests, manifest validation, network inspection, and package integrity checks. Test Chrome and Edge manually. Live account creation is excluded. Publish reports with commit SHA and evidence; all unexecuted checks remain NOT RUN.
 
-## Phase E — Delivery & Packaging
+## Phase E — Delivery
 
-1. Create complete documentation:
-   - `README.md` (Arabic & English)
-   - `INSTALLATION-GUIDE.md` (No-Code step-by-step for Chrome & Edge `Load Unpacked` + removal)
-   - `PRIVACY.md`
-   - `LICENSE` (MIT)
-   - `CHANGELOG.md`
-   - `AGENTS.md`
-2. Package `extension/` into `dist/muse-form-assistant-v1.0.0.zip` via `python3 scripts/package-zip.py` and verify archive integrity via `unzip -t`.
-3. Deliver final Acceptance Report mapping every Quality Gate (`QG-01`..`QG-10`).
+Deliver source, installable unpacked extension folder, ZIP, bilingual README, no-code Chrome/Edge installation and removal guide, privacy disclosure, changelog, license decision, and a quality-gate report. Do not label the product release-ready until QG-01 through QG-10 have actual evidence.
+
+## Release blockers
+
+- Exact-origin guard and negative tests.
+- Confirmed least-privilege manifest.
+- No unwanted AI Studio/server dependencies or secrets.
+- Accurate data-lifecycle disclosure.
+- Human-only verification and submission.
+- Reproducible build and synthetic tests.
+- Verified Chrome/Edge installation and removal instructions.
